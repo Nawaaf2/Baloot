@@ -1,0 +1,9 @@
+/* الثيم السعودي 🌴 داخل القيم بنفس ألوان الشاشة برا */
+:root[data-skin="green"] { --bg1:#e6d8bd; --bg2:#e6d8bd; --text:#2b1a10; --muted:#6a5445; --sand:#a8322a; --sand-ink:#fff;
+  --surface:rgba(255,250,240,.94); --modal-bg:#fffaf0; --pill-bg:rgba(168,50,42,.1); --border:rgba(168,50,42,.4); }
+:root[data-skin="green"], :root[data-skin="green"] body, :root[data-skin="green"] #lobby { background:#e6d8bd; }
+:root[data-skin="green"] header { background:var(--surface); }
+:root[data-skin="green"] .proj { text-shadow:0 1px 2px #fff; }
+:root[data-skin="green"] dialog::backdrop { background:rgba(43,26,16,.55); }
+:root[data-skin="green"] #actions button:not([data-type="sun"], [data-type="ashkal"], [data-type="pass"]) { background:#fff; color:#2b1a10; border:1px solid var(--border); }
+:root[data-skin="green"] #actions button[data-red] { color:#c92a3e; }

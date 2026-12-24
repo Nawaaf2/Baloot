@@ -1,0 +1,19 @@
+/* أبعاد PC والجوال: كل شي يكبر ويصغر مع الشاشة */
+html { font-size:clamp(12px, calc(min(100vw, 58dvh) / 24.4), 26px); }
+body, body * { -webkit-tap-highlight-color:transparent; }
+body { width:min(100vw, 58dvh); aspect-ratio:auto; height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); }
+.seat:not(.bottom) { width:22cqw; }
+.top { left:39cqw; }
+.fan { height:12cqw; }
+.fan u { left:7.2cqw; width:7.6cqw; height:11.2cqw; }
+.avatar-wrap { width:11cqw; height:11cqw; margin-top:-3.5cqw; }
+.bottom .avatar-wrap { width:12cqw; height:12cqw; margin-top:0; }
+.seat.bottom { width:19cqw; }
+#start .start-wrap, .start-wrap { max-width:88cqw; }
+.st-table { --u:min(.72cqw, .38dvh); }
+.st-seat { font-size:.8rem; }
+#start .skins button { width:2.75rem; height:2.75rem; font-size:1.3rem; }
+dialog { width:min(90vw, 52dvh); }
+/* الشاشات القصيرة: الزرين اللي تحت ما يغطون الفورم */
+#start .start-footer { position:static; width:100%; flex:none; margin-top:8px; }
+#start { padding-bottom:12px; overflow-y:auto; }
