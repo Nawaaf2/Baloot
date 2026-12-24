@@ -13,7 +13,7 @@ function findProjects(hand, trump) {
     const four = rest.filter(c => c.rank === rank);
     if (four.length < 4) continue;
     if (rank === 'A' && !trump) add('أربعمية', 4, 7, four);
-    else add('مية', 3, SEQ.indexOf(rank), four);
+    else add('مية', 3, ['10', 'J', 'Q', 'K', 'A'].indexOf(rank), four);
     rest = rest.filter(c => c.rank !== rank);
   }
   for (const suit of SUITS) {
@@ -26,7 +26,7 @@ function findProjects(hand, trump) {
       while (run.length >= 3) {
         const part = run.splice(0, 5);
         const level = Math.min(part.length, 5) - 2;
-        add(['سرا', 'خمسين', 'مية'][level - 1], level, SEQ.indexOf(part[0].rank) + (level === 3 ? 10 : 0), part); // المية المتسلسلة أقوى
+        add(['سرا', 'خمسين', 'مية'][level - 1], level, level === 3 ? 20 : 0, part); // المية المتسلسلة أقوى، والمتساوي للي قال أول
       }
       run = [];
     });

@@ -42,51 +42,53 @@ function legalCards(hand, trick, trump, player) {
   return over.length ? over : follow;
 }
 
-// حساب الجولة: الورق + المشاريع + البلوت + الدبل/القهوة
-function roundScore(abnat, tricks, trump, buyer, projects, baloot, mult = 1) {
+// الإكه: أكبر ورقة باقية من نوع غير الحكم. played = الأوراق اللي نزلت قبل
+function isEkka(card, trump, played) {
+  if (!trump || card.suit === trump) return false;
+  return PLAIN_ORDER.slice(strength(card, trump) + 1).every(r => played.has(card.suit + r));
+}
+
+// حساب الجولة حسب اللائحة (البنود 4 و5 و7)
+function roundScore(abnat, tricks, trump, buyer, projects, baloot, mult = 1, reverseKaboot = false) {
   const team = teamOf(buyer), other = 1 - team;
   const all = trump ? 16 : 26;
   const total = [0, 0];
-  const kaboot = tricks.indexOf(8);
+  const winAll = w => { // مضاعفة: المشاريع تتضاعف في الدبل بس، والبلوت ما يتضاعف
+    total[w] = mult === 'qahwa' ? WIN_SCORE : all * mult + (projects[0] + projects[1]) * (mult === 2 ? 2 : 1) + baloot[w];
+    total[1 - w] = baloot[1 - w];
+  };
 
-  if (kaboot >= 0) {
-    const base = ((trump ? 25 : 44) + projects[kaboot]) * (mult > 1 ? mult : 1);
-    total[kaboot] = mult === 'qahwa' ? WIN_SCORE : base + baloot[kaboot];
-    const counted = [0, 0];
+  const kaboot = tricks.indexOf(8);
+  if (kaboot >= 0) { // الكبوت ما يتضاعف (7-7)
+    const base = reverseKaboot && kaboot !== team ? 88 : (trump ? 25 : 44);
+    const counted = [0, 0], bal = [0, 0];
     counted[kaboot] = projects[kaboot];
-    baloot = [0, 1].map(t => t === kaboot ? baloot[t] : 0);
-    return { total, projects: counted, baloot, kaboot: true, lost: kaboot !== team, mult };
+    bal[kaboot] = baloot[kaboot];
+    total[kaboot] = mult === 'qahwa' ? WIN_SCORE : base + counted[kaboot] + bal[kaboot];
+    return { total, projects: counted, baloot: bal, kaboot: true, lost: kaboot !== team, mult };
   }
 
-  const mine = trump ? Math.ceil(abnat[team] / 10 - 0.5) : (abnat[team] % 10 === 5 ? abnat[team] : Math.round(abnat[team] / 10) * 10) / 5;
+  // العد لغير المشتري (4-10): في الصن الخمسة بواحد، وفي الحكم بصفر
+  const x = abnat[other];
   const cards = [0, 0];
-  cards[team] = mine;
-  cards[other] = all - mine;
+  cards[other] = trump ? Math.ceil(x / 10 - 0.5) : (x % 10 === 5 ? x / 5 : Math.round(x / 10) * 2);
+  cards[team] = all - cards[other];
 
-  const sum = t => cards[t] + projects[t] + baloot[t];
-  // التعادل ما يخسّر المشتري، وفي الدبل يخسر آخر من رفع
-  const lost = sum(team) < sum(other) || (sum(team) === sum(other) && mult === 3);
+  // الخسارة تتحدد بالأبناط: كل نقطة مشروع = 10 في الحكم و5 في الصن
+  const weight = t => abnat[t] + projects[t] * (trump ? 10 : 5) + baloot[t] * 10;
+  // التعادل: بدون دبل كل فريق ياخذ نقاطه، ومع دبل أو أعلى يخسر اللي قال دبل (خصم المشتري)
+  let lost = weight(other) > weight(team);
+  // 4-7: خمسين في الحكم تخسّر من 56
+  if (trump && projects[other] === 5 && !baloot[0] && !baloot[1] && abnat[other] >= 56) lost = true;
+
   let counted = [...projects];
-
-  if (lost) { // الخصم ياخذ الجولة كاملة مع المشاريع
+  if (lost) {
     cards[other] = all;
     cards[team] = 0;
     counted = [0, 0];
     counted[other] = projects[0] + projects[1];
   }
-
-  if (mult === 'qahwa') {
-    const winner = lost ? other : team;
-    total[winner] = WIN_SCORE;
-  } else if (mult > 1) {
-    const winner = lost ? other : team;
-    total[winner] = all * mult + (projects[0] + projects[1]) * (mult === 2 ? 2 : 1) + baloot[winner];
-    total[1 - winner] = baloot[1 - winner];
-  } else {
-    [0, 1].forEach(t => { total[t] = cards[t] + counted[t] + baloot[t]; });
-  }
-
+  if (mult === 1) [0, 1].forEach(t => { total[t] = cards[t] + counted[t] + baloot[t]; });
+  else winAll(lost ? other : team);
   return { total, projects: counted, baloot, kaboot: false, lost, mult };
 }
-
-

@@ -22,7 +22,7 @@ function view(me) {
     hands: rot(G.hands.map((h, p) => p === me ? h : h.map(() => 0)), me),
     said: rot(G.said, me), dealer: rel(G.dealer), active: rel(G.active), buyer: rel(G.buyer),
     trick: G.trick.map(x => ({ player: rel(x.player), card: x.card })),
-    faceCard: G.faceCard, trump: G.trump, ashkal: G.ashkal, mult: G.mult, closed: G.closed, shown: rot(G.shown || [], me), score: flip(G.score, me)
+    faceCard: G.faceCard, reveal: G.reveal ? { ...G.reveal, player: rel(G.reveal.player) } : null, trump: G.trump, ashkal: G.ashkal, mult: G.mult, closed: G.closed, score: flip(G.score, me)
   };
 }
 const render = () => all(p => ({ t: 's', v: view(p) }));
@@ -77,11 +77,12 @@ async function bidding() {
       if (bid.type !== 'hokm') continue;
       for (let j = 1; j <= 3; j++) {
         const q = (p + j) % 4;
+        if (G.faceCard.rank === 'A' && q !== (G.dealer + 1) % 4) continue;
         const next = await askBid(q, round, false);
         announce(q, next.type === 'sun' ? 'صن' : pass);
         if (next.type === 'sun') return { buyer: q, trump: null, ashkal: false };
       }
-      if (round === 1) {
+      if (round === 1 && (G.faceCard.rank !== 'A' || p === (G.dealer + 1) % 4)) {
         let sun;
         if (human(p)) { G.active = p; render(); sun = await choose(p, [['أكد حكم ' + bid.suit, { type: 'hokm' }], ['اقلبها صن', { type: 'sun' }]], {}); sun = sun.type === 'sun'; }
         else { await wait(600); sun = G.hands[p].filter(c => c.rank === 'A').length >= 2; }
@@ -96,7 +97,7 @@ async function bidding() {
 
 async function doubling() {
   const b = teamOf(G.buyer);
-  if (!G.trump && !(G.score[b] > 100 && G.score[1 - b] < 100)) return 1;
+  if (!G.trump && !(G.score[b] > 100 && G.score[1 - b] <= 100)) return 1;
   const levels = G.trump ? [[2, 'دبل'], [3, 'تربل'], [4, 'فور'], ['qahwa', 'قهوة']] : [[2, 'دبل']];
   let mult = 1, team = 1 - b;
   for (const [m, label] of levels) {
@@ -110,7 +111,7 @@ async function doubling() {
         G.mult = mult = m; announce(p, label);
         if (G.trump && (m === 2 || m === 4)) {
           G.closed = human(p) ? (await choose(p, [['مفتوح', { type: 'sun' }], ['مغلق', { type: 'pass', c: true }]], {})).c === true
-            : G.hands[p].filter(c => c.suit === G.trump).length < 3;
+            : G.hands[p].filter(c => c.suit === G.trump).length < 2;
           CLOSED = G.closed;
           announce(p, label + (G.closed ? ' مغلق' : ' مفتوح'));
         }
@@ -125,13 +126,15 @@ async function doubling() {
 async function playRound() {
   const deck = newDeck();
   const hands = [0, 1, 2, 3].map(() => deck.splice(0, 5));
-  Object.assign(G, { hands, faceCard: deck.pop(), trick: [], said: [], buyer: null, trump: null, ashkal: false, mult: 1, closed: false, active: -1, qaid: null, fouls: [false, false], found: null, decl: [[], [], [], []], shown: [null, null, null, null] });
+  Object.assign(G, { hands, faceCard: deck.pop(), trick: [], said: [], buyer: null, trump: null, ashkal: false, mult: 1, closed: false, active: -1, qaid: null, fouls: [false, false], found: null, decl: [[], [], [], []], reveal: null, n: 0 });
   CLOSED = false;
+  G.sawa = null;
   hands.forEach(h => sortHand(h, null));
   render();
   const contract = await bidding();
   if (!contract) { say('الكل قال ولا، نعيد التوزيع'); await wait(1200); return; }
   Object.assign(G, contract);
+  G.mult = await doubling(); // قبل ما أحد يشوف ورقه الكامل
   const receiver = G.ashkal ? (G.buyer + 2) % 4 : G.buyer;
   hands.forEach((hand, p) => {
     if (p === receiver) hand.push(G.faceCard, ...deck.splice(0, 2));
@@ -139,7 +142,9 @@ async function playRound() {
     sortHand(hand, G.trump);
   });
   render();
-  G.mult = await doubling();
+  const buyerAce = hands[G.buyer].some(c => c.rank === 'A');
+  const played = new Set();
+  let projectTeam = -1;
 
   const first = (G.dealer + 1) % 4; // يمين الموزع يبدأ
   G.found = hands.map(h => findProjects(h, G.trump));
@@ -149,15 +154,24 @@ async function playRound() {
   const abnat = [0, 0], tricks = [0, 0];
   let turn = first;
   play: for (let n = 1; n <= 8; n++) {
-    G.trick = []; G.said = [];
+    G.trick = []; G.said = []; G.n = n;
     for (let i = 0; i < 4; i++) {
+      if (n === 2 && teamOf(turn) === projectTeam && G.decl[turn].length) { // ينزل المشروع في اللفة الثانية
+        const name = G.decl[turn].map(x => x.name).join(' و');
+        G.active = -1;
+        G.reveal = { player: turn, name, cards: G.decl[turn].flatMap(x => x.cards) };
+        announce(turn, name);
+        await wait(2800);
+        G.reveal = null; render();
+      }
       G.active = turn;
       const hand = G.hands[turn], legal = legalCards(hand, G.trick, G.trump, turn);
       let card;
       render();
       if (human(turn)) {
         const proj = n === 1 ? (G.trump ? ['سرا', 'خمسين', 'مية'] : ['سرا', 'خمسين', 'مية', 'أربعمية']) : null;
-        const id = await ask(turn, { t: 'card', proj }, TURN_TIME);
+        const id = await ask(turn, { t: 'card', proj, sawa: hand.length <= 5 }, TURN_TIME);
+        if (id === 'sawa' && hand.length <= 5 && G.qaid === null) { G.sawa = turn; break play; }
         card = hand.find(c => cid(c) === id) || botCard(hand, G.trick, G.trump, turn, G.buyer);
       } else {
         await wait(550);
@@ -174,12 +188,15 @@ async function playRound() {
       all(() => ({ t: 'sfx', card: true }));
       hand.splice(hand.indexOf(card), 1);
       G.trick.push({ player: turn, card });
+      if (i === 0 && isEkka(card, G.trump, played)) announce(turn, 'إكه');
+      played.add(cid(card));
+      if (n === 1 && G.decl[turn].length) announce(turn, G.decl[turn].map(x => x.name).join(' و'));
       if (turn === balootBy && card.suit === G.trump && 'KQ'.includes(card.rank) && ++balootCards === 2) announce(turn, 'بلوت');
       turn = (turn + 1) % 4;
     }
-    if (n === 1) { // يبقى على الأرض مشروع الفريق الأكبر بس
+    if (n === 1) { // الفريق صاحب أقوى مشروع بس
       const best = scoreProjects(G.decl, (G.dealer + 1) % 4);
-      G.shown = G.shown.map((c, p) => best[teamOf(p)] ? c : null);
+      projectTeam = best.findIndex(v => v > 0);
     }
     G.active = -1; render();
     turn = winningPlay(G.trick, G.trump).player;
@@ -191,6 +208,14 @@ async function playRound() {
     all(me => ({ t: 'sweep', to: (turn - me + 4) % 4 }));
     await wait(350);
   }
+  if (G.sawa !== null) {
+    const p = G.sawa, t = teamOf(p), left = G.hands[p].length;
+    if (await showSawa(p)) { // الأكلات الباقية كلها له
+      tricks[t] += left;
+      abnat[t] += [...G.hands.flat(), ...G.trick.map(x => x.card)].reduce((s, c) => s + points(c, G.trump), 0) + 10;
+      if (balootBy >= 0) balootCards = 2;
+    } else { G.qaid = t; G.fouls = [false, false]; } // سوا غلط: النقاط للخصم
+  }
   const projectPoints = scoreProjects(G.decl, (G.dealer + 1) % 4);
   const baloot = [0, 0];
   if (balootCards === 2) baloot[teamOf(balootBy)] = 2;
@@ -201,13 +226,15 @@ async function playRound() {
     projects[win] = projectPoints[0] + projectPoints[1];
     total[win] = G.mult === 'qahwa' ? WIN_SCORE : (G.trump ? 16 : 26) * G.mult + projects[win] * (G.mult === 2 ? 2 : 1) + baloot[win];
     result = { total, projects, baloot, mult: G.mult, by, right };
-  } else result = roundScore(abnat, tricks, G.trump, G.buyer, projectPoints, baloot, G.mult);
+  } else result = roundScore(abnat, tricks, G.trump, G.buyer, projectPoints, baloot, G.mult,
+    !G.trump && G.buyer === (G.dealer + 1) % 4 && buyerAce);
   G.score = G.score.map((s, t) => s + result.total[t]);
   G.history.push(result.total);
   G.trick = []; G.active = -1; render(); say('');
   await Promise.all([0, 1, 2, 3].filter(human).map(me => {
     const r = { ...result, total: flip(result.total, me), projects: flip(result.projects, me), baloot: flip(result.baloot, me) };
     if (r.by !== undefined) r.title = `${r.by === teamOf(me) ? 'قيدتوا عليهم' : 'قيدوا عليكم'}: القيد ${r.right ? 'صحيح' : 'غلط'}`;
+    if (G.sawa !== null && r.by !== undefined) r.title = 'سوا غلط';
     return ask(me, { t: 'sum', args: [r, flip(tricks, me), flip(abnat, me), G.history.map(h => flip(h, me)), flip(G.score, me)] }, 25);
   }));
 }
@@ -234,15 +261,13 @@ function sortHand(hand, trump) {
 function fromPlayer(p, m) {
   if (!G) return;
   if (m.t === 'reply') pending[p]?.(m.v);
-  if (m.t === 'proj' && G.found && G.hands[p].length === 8 && G.active === p) {
+  if (m.t === 'proj' && G.found && G.n === 1 && G.active === p) {
     const have = G.found[p].filter(x => x.name === m.name);
     if (!have.length) return send(p, { t: 'say', text: 'ما عندك ' + m.name });
     const rest = G.decl[p].filter(x => x.name !== m.name);
     if (rest.length >= 2) return send(p, { t: 'say', text: 'لك مشروعين بس' });
     G.decl[p] = [...rest, ...have].slice(0, 2);
-    G.shown[p] = G.decl[p].flatMap(x => x.cards);
-    render();
-    send(p, { t: 'say', text: 'انحسب مشروعك: ' + m.name });
+    send(p, { t: 'say', text: `قلت ${m.name}، ينزل في اللفة الثانية` });
   }
   if (m.t === 'qaid' && G.found && G.qaid === null) { G.qaid = teamOf(p); pending.forEach(f => f?.(null)); }
 }

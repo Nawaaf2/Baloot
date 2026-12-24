@@ -30,8 +30,8 @@ function botDouble(hand, trump, levelMult) {
   const hasJ = trumps.some(c => c.rank === 'J');
   const has9 = trumps.some(c => c.rank === '9');
   const sideAces = hand.filter(c => c.suit !== trump && c.rank === 'A').length;
-  if (levelMult === 2) return trumps.length >= 4 && (hasJ || has9) && sideAces >= 1;
-  if (levelMult === 3) return trumps.length >= 5 && hasJ && has9;
+  if (levelMult === 2) return trumps.length >= 3 && hasJ && (has9 || sideAces >= 1);
+  if (levelMult === 3) return trumps.length >= 4 && hasJ && has9;
   return false;
 }
 

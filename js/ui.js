@@ -118,6 +118,16 @@ function sweep(winner) {
 }
 
 // لاعب: أوراقه المقلوبة (للخصوم فقط) وصورته مع حلقة العداد
+// علامة الشراء عند المشتري: شكل الحكم ملون، أو صن / أشكل
+function buyBadge(state, p) {
+  if (state.buyer !== p) return '';
+  const kind = state.trump ? 'حكم' : state.ashkal ? 'أشكل' : 'صن';
+  const icon = state.trump ? `<b>${state.trump}\uFE0E</b>` : ''; // الصن والأشكل نص بس
+  const color = !state.trump ? 'sun' : '♥♦'.includes(state.trump) ? 'red' : 'black';
+  const mult = state.mult === 'qahwa' ? '☕' : state.mult > 1 ? '×' + state.mult : '';
+  return `<div class="buy ${color}" aria-label="${kind} ${state.trump || ''}">${icon}<small>${kind}${mult}</small></div>`;
+}
+
 function seatHTML(state, p) {
   const backs = p === 0 ? '' : `<div class="fan">${
     state.hands[p].map((_, i, all) => `<u style="--r:${(i - (all.length - 1) / 2) * 9}deg"></u>`).join('')
@@ -127,7 +137,7 @@ function seatHTML(state, p) {
     <circle class="track" cx="27" cy="27" r="24"/>
     <circle class="prog" cx="27" cy="27" r="24"/>
   </svg><span class="timer-num"></span>`;
-  return `${backs}<div class="avatar-wrap">${ring}<div class="who">${NAMES[p][0]}</div></div>`
+  return `${backs}<div class="avatar-wrap">${ring}<div class="who">${NAMES[p][0]}</div>${buyBadge(state, p)}</div>`
     + `<div class="name">${NAMES[p]}</div>${dealer}`
     + (state.said[p] ? `<div class="bubble">${state.said[p]}</div>` : '');
 }
@@ -145,14 +155,25 @@ function showButtons(buttons) {
   }));
 }
 
+// المشروع ينزل كبير في نص الطاولة
+function showReveal(r) {
+  const floor = $('floor'), key = r ? r.player + r.name : '';
+  if (floor.dataset.key === key) return; // لا نعيد الحركة مع كل رسم
+  floor.dataset.key = key;
+  if (!r) return floor.replaceChildren();
+  const box = document.createElement('div'), title = document.createElement('b'), row = document.createElement('div');
+  box.className = 'reveal';
+  title.textContent = `${NAMES[r.player]}: ${r.name}`;
+  row.append(...r.cards.map((c, i) => { const el = cardEl(c); el.style.setProperty('--i', i); return el; }));
+  box.append(title, row);
+  floor.replaceChildren(box);
+  SFX.card();
+}
+
 function draw(state, onPlay) {
   $('us').textContent = state.score[0];
   $('them').textContent = state.score[1];
   ['us', 'them'].forEach((id, t) => $(id).parentNode.style.setProperty('--p', Math.min(100, state.score[t] / WIN_SCORE * 100) + '%'));
-  const multText = state.mult === 'qahwa' ? ' ☕' : state.mult > 1 ? ` ×${state.mult}` : '';
-  $('contract').textContent = state.buyer === null ? 'الشراء'
-    : `${state.trump ? 'حكم ' + state.trump : (state.ashkal ? 'أشكل' : 'صن')} (${NAMES[state.buyer]})${multText}`;
-
   [0, 1, 2, 3].forEach(p => {
     const seat = $('p' + p);
     seat.innerHTML = seatHTML(state, p);
@@ -174,13 +195,7 @@ function draw(state, onPlay) {
     center.push(el);
   }
   $('center').replaceChildren(...center);
-  $('floor').replaceChildren(...(state.shown || []).flatMap((cards, p) => {
-    if (!cards) return [];
-    const box = document.createElement('div');
-    box.className = 'proj pr' + p;
-    box.append(...cards.map(c => cardEl(c)), NAMES[p]);
-    return [box];
-  }));
+  showReveal(state.reveal);
 
   const legal = onPlay ? legalCards(state.hands[0], state.trick, state.trump, 0) : [];
   $('hand').replaceChildren(...state.hands[0].map((card, i, all) => {
