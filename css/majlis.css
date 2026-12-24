@@ -23,6 +23,21 @@ main::after { content:""; position:absolute; left:20cqw; width:60cqw; height:60c
   background:radial-gradient(circle, #3f7a5c, #23503b); box-shadow:inset 0 0 6cqw rgba(0,0,0,.55), 0 0 0 1.5px #3a2012;
   outline:1.5px dashed rgba(240,201,131,.45); outline-offset:-2.5cqw; }
 :root[data-skin="night"] main::after { background:radial-gradient(circle, #8a3b3f, #521d24); }
+
+/* سعودي: طاولة ببساط سدو */
+:root[data-skin="green"] main::before { border-radius:3cqw;
+  background:
+    repeating-linear-gradient(90deg, #161212 0 10px, #f0e2c4 10px 14px, #a8322a 14px 34px, #1f5f8b 34px 40px);
+  box-shadow:0 5cqw 8cqw rgba(0,0,0,.55), inset 0 0 0 1.5cqw #161212; }
+:root[data-skin="green"] main::after { border-radius:1.5cqw;
+  background:linear-gradient(#8e241d, #6e1b15); outline-color:rgba(240,201,131,.55); }
+
+/* ليل: طاولة حول النار */
+:root[data-skin="night"] main::before { border-radius:50%;
+  background:radial-gradient(circle, #3a2a42, #19121f 72%);
+  box-shadow:0 0 7cqw 1.5cqw rgba(255,157,61,.35), inset 0 2px 1px rgba(255,220,170,.25); }
+:root[data-skin="night"] main::after { border-radius:50%; outline-style:dashed; outline-color:rgba(240,226,196,.5); }
+
 #center { z-index:2; }
 .name { background:var(--surface); border:1px solid var(--border); }
 .who { background:var(--modal-bg); color:var(--sand); }
