@@ -1,0 +1,73 @@
+/* المسرح والكروت — ثيم بسيط وهادي مريح للعين */
+:root {
+  --ink: #1a1d1f;
+  --red: #c92a3e;
+  --sand: #e2c288;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html {
+  height: 100%; overflow: hidden;
+  background: #14191c;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  position: relative; margin: 0 auto;
+  width: min(100vw, 480px, (100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * .5625);
+  aspect-ratio: 9 / 16;
+  container-type: inline-size; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #263d37 0%, #1c2d29 58%, #152320 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+}
+@media (max-width: 520px) {
+  body { width: 100vw; height: 100dvh; aspect-ratio: auto; box-shadow: none; }
+}
+
+/* الكروت بنفس المقاس والزوايا النظيفة */
+.card {
+  --w: 15.2cqw; position: relative; flex: none;
+  width: var(--w); height: calc(var(--w) * 1.48); padding: 0;
+  border: 1px solid #d8d5ce; border-radius: calc(var(--w) * .11);
+  background: #ffffff; color: var(--ink); direction: ltr;
+  font-family: Georgia, serif; font-size: calc(var(--w) * .2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+.card.red { color: var(--red); }
+.card i { position: absolute; top: 4%; left: 5%; font-style: normal; font-weight: bold; line-height: .95; text-align: center; }
+.card i + i { top: auto; left: auto; bottom: 4%; right: 5%; rotate: 180deg; }
+.card span, .card img { position: absolute; left: 19%; top: 8%; width: 62%; height: 84%; }
+.card img { object-fit: contain; }
+.card b { position: absolute; translate: -50% -50%; font-weight: normal; font-size: 1.2em; line-height: 1; }
+.card.rA b { font-size: 3em; }
+
+/* أوراق على الطاولة */
+#center { position: absolute; left: 25cqw; top: calc(47.5% - 33cqw); width: 50cqw; height: 66cqw; z-index: 2; }
+#center .card { position: absolute; }
+.at0 { bottom: 0; left: 17.5cqw; rotate: -2deg; }
+.at1 { right: 0; top: 22cqw; rotate: 5deg; }
+.at2 { top: 0; left: 17.5cqw; rotate: 2deg; }
+.at3 { left: 0; top: 22cqw; rotate: -5deg; }
+.face { left: 17.5cqw; top: 22cqw; }
+
+/* أوراقك */
+#hand { position: absolute; bottom: 1.5%; left: 0; right: 0; display: flex; justify-content: center; align-items: flex-end; direction: ltr; z-index: 4; }
+#hand .card { --w: 19cqw; rotate: var(--r); transition: translate .15s ease, box-shadow .15s ease; }
+#hand .card + .card { margin-left: -10.2cqw; }
+#hand .card:disabled { cursor: default; }
+#hand .card.foul { filter: brightness(.65); }
+#hand .card:enabled:hover, #hand .card:focus-visible {
+  translate: 0 -4.2cqw;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 0 2.5px var(--sand);
+  outline: none;
+}
+
+/* حركة الورقة من يد اللاعب إلى الطاولة */
+.fly { animation: fly .35s cubic-bezier(.2, .8, .3, 1.08) backwards; }
+@keyframes fly { from { translate: var(--x) var(--y); scale: 1.2; rotate: 20deg; opacity: 0; } }
+.from0 { --x: 0; --y: 40cqw; } .from1 { --x: 38cqw; --y: 0; } .from2 { --x: 0; --y: -40cqw; } .from3 { --x: -38cqw; --y: 0; }
+@media (prefers-reduced-motion: reduce) { .fly { animation: none; } #hand .card { transition: none; } }
+

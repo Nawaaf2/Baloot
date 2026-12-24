@@ -1,0 +1,17 @@
+/* كل لاعب في مكانه بدون تراكب */
+.seat.bottom { left:6px; bottom:21%; width:72px; }
+.bottom .bubble { left:8px; }
+#msg, body:has(#actions:not(:empty)) #msg, body:has(#projBar:not(:empty)) #msg { bottom:19.5%; max-width:56%; overflow:hidden; text-overflow:ellipsis; }
+#actions, #projBar { bottom:32.5%; }
+.side-btn { bottom:19%; }
+#hand .card.sel, #hand .card.sel:enabled:hover { translate:0 -7cqw; z-index:2; box-shadow:0 10px 22px rgba(0,0,0,.5), 0 0 0 3px var(--sand); filter:none; }
+.proj { position:absolute; z-index:3; display:flex; flex-wrap:wrap; justify-content:center; direction:ltr; width:29cqw; font-size:.6rem; color:var(--text); text-shadow:0 1px 3px #000; }
+.proj .card { --w:8.5cqw; }
+.proj .card + .card { margin-left:-3.6cqw; }
+.pr0 { left:57cqw; top:calc(47.5% + 21cqw); } .pr1 { left:57cqw; top:calc(47.5% - 36cqw); }
+.pr2 { left:14cqw; top:calc(47.5% - 36cqw); } .pr3 { left:14cqw; top:calc(47.5% + 21cqw); }
+/* الشراء: أصغر وأنزل */
+#actions, #projBar { bottom:25%; }
+#actions { width:max-content; max-width:74%; padding:5px; gap:5px; border-radius:14px; }
+#actions button { flex:none; min-width:52px; min-height:34px; padding:5px 12px; font-size:.8rem; border-radius:10px; }
+#actions button.suit { font-size:1.5rem; min-height:38px; }
