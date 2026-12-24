@@ -32,3 +32,6 @@ header .hud-center { position:absolute; left:50%; top:50%; translate:-50% -50%; 
 .buy.black b { color:#111; }
 .seat .buy.sun small { font-size:3.6cqw; }
 .seat .buy small { margin:0; padding:0; background:none; }
+
+/* يخلي الموقع ما يكبر الصفحه في الجوال */
+html, body, body * { touch-action: manipulation; }
