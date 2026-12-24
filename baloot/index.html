@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بلوت</title>
+<meta name="description" content="لعبة بلوت سعودية بتصميم بسيط وهادي في المتصفح ضد ثلاثة لاعبين آليين.">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Reem+Kufi:wght@600&display=swap">
+<link rel="stylesheet" href="css/majlis.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/start.css">
+
+</head>
+<body>
+<header>
+  <button id="exit" class="hdr-btn" title="العودة للقائمة">→ اطلع</button>
+  <div class="hud-center">
+    <div class="score-item"><span>لنا</span><b id="us">0</b></div>
+    <div id="contract">بلوت</div>
+    <div class="score-item"><span>لهم</span><b id="them">0</b></div>
+  </div>
+  <div class="header-btns">
+    <button id="muteBtn" class="hdr-btn icon-btn" title="كتم/تشغيل الصوت" aria-label="الصوت">🔊</button>
+    <button id="rulesBtn" class="hdr-btn">القوانين</button>
+  </div>
+</header>
+
+<section id="start">
+      <div class="skins" role="group" aria-label="الثيم">
+        <button type="button" data-skin="sadu" aria-label="ثيم خشبي" title="خشبي">🪵</button>
+        <button type="button" data-skin="green" aria-label="ثيم سعودي" title="سعودي">🌴</button>
+        <button type="button" data-skin="night" aria-label="ثيم ليل" title="ليل">🌙</button>
+      </div>
+  <div class="start-wrap">
+    <div class="st-table" aria-hidden="true"><span class="st-deco"></span><i class="st-c" style="--x:-11.0;--y:39;--r:-12deg;animation-delay:0.20s"></i><i class="st-c" style="--x:-5.5;--y:39;--r:-6deg;animation-delay:0.27s"></i><i class="st-c" style="--x:0.0;--y:39;--r:0deg;animation-delay:0.34s"></i><i class="st-c" style="--x:39;--y:-11.0;--r:78deg;animation-delay:0.55s"></i><i class="st-c" style="--x:39;--y:-5.5;--r:84deg;animation-delay:0.62s"></i><i class="st-c" style="--x:39;--y:0.0;--r:90deg;animation-delay:0.69s"></i><i class="st-c" style="--x:-11.0;--y:-39;--r:-12deg;animation-delay:0.90s"></i><i class="st-c" style="--x:-5.5;--y:-39;--r:-6deg;animation-delay:0.97s"></i><i class="st-c" style="--x:0.0;--y:-39;--r:0deg;animation-delay:1.04s"></i><i class="st-c" style="--x:-39;--y:-11.0;--r:78deg;animation-delay:1.25s"></i><i class="st-c" style="--x:-39;--y:-5.5;--r:84deg;animation-delay:1.32s"></i><i class="st-c" style="--x:-39;--y:0.0;--r:90deg;animation-delay:1.39s"></i><i class="st-c" style="--x:5.5;--y:39;--r:6deg;animation-delay:1.80s"></i><i class="st-c" style="--x:11.0;--y:39;--r:12deg;animation-delay:1.87s"></i><i class="st-c" style="--x:39;--y:5.5;--r:96deg;animation-delay:2.15s"></i><i class="st-c" style="--x:39;--y:11.0;--r:102deg;animation-delay:2.22s"></i><i class="st-c" style="--x:5.5;--y:-39;--r:6deg;animation-delay:2.50s"></i><i class="st-c" style="--x:11.0;--y:-39;--r:12deg;animation-delay:2.57s"></i><i class="st-c" style="--x:-39;--y:5.5;--r:96deg;animation-delay:2.85s"></i><i class="st-c" style="--x:-39;--y:11.0;--r:102deg;animation-delay:2.92s"></i><em class="st-buy">J<br>♠</em><b class="st-seat st-s0">أنت</b><b class="st-seat st-s1">فهد</b><b class="st-seat st-s2">ناصر</b><b class="st-seat st-s3">تركي</b><span class="st-cup a"></span><span class="st-cup b"></span></div>
+    <h1>بلوت</h1>
+    <p class="subtitle">لعب سعودي، أنت وخويك ضد اثنين</p>
+    <div id="stats" class="stats" hidden></div>
+    <div class="start-form">
+      <label for="name" class="sr-only">اسمك على الطاولة</label>
+      <input id="name" maxlength="12" placeholder="اكتب اسمك">
+      <details class="st-set"><summary>الإعدادات</summary>
+      <fieldset><legend>وقت الدور</legend><label><input type="radio" name="turn" value="10"><span>10 ث</span></label><label><input type="radio" name="turn" value="15"><span>15 ث</span></label><label><input type="radio" name="turn" value="30" checked><span>30 ث</span></label><label><input type="radio" name="turn" value="60"><span>60 ث</span></label><label><input type="radio" name="turn" value="custom"><span>على كيفك</span></label></fieldset>
+      <input id="customTime" type="number" min="5" max="600" inputmode="numeric" placeholder="اكتب كم ثانية (من 5 إلى 600)" aria-label="ثواني الدور">
+      <fieldset><legend>الصكة</legend><label><input type="radio" name="target" value="152" checked><span>152</span></label><label><input type="radio" name="target" value="101"><span>101</span></label><label><input type="radio" name="target" value="52"><span>52</span></label></fieldset>
+      </details>
+      <button id="play" class="primary-btn">العب ضد الجهاز</button>
+      <button id="hostBtn" class="primary-btn alt">سو جلسة أونلاين</button>
+      <div class="row"><input id="joinCode" maxlength="5" placeholder="رقم الجلسة" aria-label="رقم الجلسة"><button id="joinBtn" class="primary-btn alt">ادخل</button></div>
+    </div>
+  </div>
+  <div class="start-footer">
+    <button id="startMute" class="ghost-btn" type="button" title="الصوت">🔊</button>
+    <button id="startRules" class="ghost-btn" type="button">القوانين</button>
+  </div>
+</section>
+
+<section id="lobby" hidden>
+  <p>رقم الجلسة</p><h2 id="code"></h2>
+  <button id="copy" class="ghost-btn">انسخ الدعوة</button>
+  <div id="seats"></div>
+  <button id="go" class="primary-btn">ابدأ (الفاضي يصير بوت)</button>
+  <button id="leave" class="ghost-btn">اطلع</button>
+</section>
+<div id="projBar"></div>
+<dialog id="summary"></dialog>
+
+<dialog id="rules">
+  <h2>القوانين</h2>
+  <div class="rules-body">
+    <p><small>الأصوات: f4ngy (CC BY 4.0)، el_boss، Alexander / Orange Free Sounds (CC BY-NC 4.0)</small></p>
+    <p><b>الصكة:</b> 152، أو قهوة.</p>
+    <p><b>الشراء:</b> صن، حكم، أشكل (للموزع واللي على يساره). بعد الحكم يقدر غيرك يقول صن، وإلا تأكد حكمك أو تقلبها صن.</p>
+    <p><b>المضاعفة:</b> دبل، تربل، فور، قهوة. مع الدبل والفور تختار مفتوح أو مغلق. دبل الصن إذا المشتري فوق 100 وخصمه تحت 100.</p>
+    <p><b>اللعب:</b> يمين الموزع يبدأ، تتبع النوع، وتدق إذا الأكلة للخصم.</p>
+    <p><b>المشاريع:</b> سرا، خمسين، 100، و400 في الصن. اضغط «المشاريع» قبل أول ورقة. البلوت تلقائي لما تنزل بنت وشايب الحكم.</p>
+    <p><b>الحساب:</b> المشتري الخسران ياخذ خصمه 26 صن أو 16 حكم مع المشاريع، والبلوت لصاحبه. الكبوت 44 صن و25 حكم.</p>
+    
+    <p><b>القيد:</b> صح تاخذون الجولة، غلط تروح لهم.</p>
+  </div>
+  <form method="dialog"><button class="primary-btn">تمام</button></form>
+</dialog>
+
+<main id="table">
+  <div class="seat top" id="p2"></div>
+  <div class="seat left" id="p3"></div>
+  <div class="seat right" id="p1"></div>
+  <div id="center"></div>
+  <div id="floor"></div>
+  <div class="seat bottom" id="p0"></div>
+</main>
+
+<p id="msg" aria-live="polite"></p>
+<button id="qaidBtn" class="side-btn" hidden>قيد</button>
+
+<div id="actions"></div>
+<div id="hand"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/card-images.js"></script>
+<script src="js/sound-data.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/summary.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/client.js"></script>
+<script src="js/lobby.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
